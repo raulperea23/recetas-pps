@@ -124,5 +124,8 @@ SQUOOSH: https://squoosh.app/
 
 # PARA SUBIR CAMBIOS
 
-ng build
-firebase deploy
+OLD: ng build
+NEW: npm run build
+
+OLD: firebase deploy
+NEW: npx firebase-tools deploy
