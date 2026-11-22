@@ -11,6 +11,9 @@ interface Palabra {
   fin: number;
 }
 
+// Separadores admitidos entre palabras: espacios, comas, paréntesis, guiones, etc.
+const SEPARADOR = /^[\s,;:.()\[\]{}\-–—"'«»¿?¡!/]+$/u;
+
 const PALABRAS_COMUNES = new Set(
   'a al algo bien como con consejos de del el en entre es esta este etc hora la las lo los o para por que se sin su sus truco un una unos unas y'.split(' '),
 );
@@ -27,28 +30,22 @@ function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+// Solo se admite el nombre completo: todas sus palabras, en orden.
 function frases(nombre: string): string[][] {
   const tokens = palabras(nombre);
-  const resultado: string[][] = [];
-  for (let inicio = 0; inicio < tokens.length; inicio++) {
-    const frase: string[] = [];
-    for (let fin = inicio; fin < tokens.length; fin++) {
-      if (
-        fin > inicio &&
-        !/^\s+$/u.test(nombre.slice(tokens[fin - 1].fin, tokens[fin].inicio))
-      ) break;
-      frase.push(normalizar(tokens[fin].texto));
-      if (
-        frase.length >= 2 &&
-        !PALABRAS_COMUNES.has(frase[0]) &&
-        !PALABRAS_COMUNES.has(frase[frase.length - 1]) &&
-        frase.filter((p) => !PALABRAS_COMUNES.has(p)).length >= 2
-      ) {
-        resultado.push([...frase]);
-      }
-    }
-  }
-  return resultado;
+  const frase = tokens.map((t) => normalizar(t.texto));
+  if (frase.filter((p) => !PALABRAS_COMUNES.has(p)).length < 2) return [];
+  return [frase];
+}
+
+// Signos que rodean al nombre (p. ej. "(" o ")") y deben quedar dentro del enlace.
+function bordes(nombre: string): { prefijo: string; sufijo: string } {
+  const tokens = palabras(nombre);
+  if (!tokens.length) return { prefijo: '', sufijo: '' };
+  return {
+    prefijo: nombre.slice(0, tokens[0].inicio).trim(),
+    sufijo: nombre.slice(tokens[tokens.length - 1].fin).trim(),
+  };
 }
 
 export function enlazarContenidos(
@@ -63,6 +60,7 @@ export function enlazarContenidos(
   const candidatos = contenidos.map((contenido) => ({
     contenido,
     frases: contenido.exacto ? [] : frases(contenido.nombre),
+    ...bordes(contenido.nombre),
   }));
   const walker = document.createTreeWalker(contenedor, NodeFilter.SHOW_TEXT);
   const nodos: Text[] = [];
@@ -82,7 +80,7 @@ export function enlazarContenidos(
       fin: number;
       contenido: ContenidoEnlazable;
     }[] = [];
-    for (const { contenido, frases } of candidatos) {
+    for (const { contenido, frases, prefijo, sufijo } of candidatos) {
       if (contenido.exacto) {
         const escapado = contenido.nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const patron = new RegExp(
@@ -100,16 +98,16 @@ export function enlazarContenidos(
           if (i + frase.length > tokens.length) continue;
           const coincide = frase.every((palabra, j) =>
             normalizar(tokens[i + j].texto) === palabra &&
-            (j === 0 || /^\s+$/u.test(
+            (j === 0 || SEPARADOR.test(
               texto.slice(tokens[i + j - 1].fin, tokens[i + j].inicio),
             )),
           );
           if (coincide) {
-            coincidencias.push({
-              inicio: tokens[i].inicio,
-              fin: tokens[i + frase.length - 1].fin,
-              contenido,
-            });
+            let inicio = tokens[i].inicio;
+            let fin = tokens[i + frase.length - 1].fin;
+            if (prefijo && texto.slice(0, inicio).endsWith(prefijo)) inicio -= prefijo.length;
+            if (sufijo && texto.startsWith(sufijo, fin)) fin += sufijo.length;
+            coincidencias.push({ inicio, fin, contenido });
           }
         }
       }

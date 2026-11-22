@@ -553,15 +553,14 @@ export class AdminComponent implements OnInit {
     }
 
     const fotos = await this.subirFotosYObtenerArray();
-    const fotoPrincipal =
-      fotos.length > 0 ? fotos[0].url : this.formulario.value.foto || '';
-
+    // Los slots son la fuente de verdad: si no quedan fotos se vacían
+    // tanto "foto" como "fotos" para no conservar la imagen anterior.
     const receta: any = {
       ...this.formulario.value,
-      foto: fotoPrincipal,
+      foto: fotos.length > 0 ? fotos[0].url : '',
     };
 
-    if (fotos.length > 0) {
+    if (fotos.length > 0 || this.editandoId) {
       receta.fotos = fotos;
     }
 
