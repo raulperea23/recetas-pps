@@ -2,6 +2,18 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+
+    <!-- Redireccionamiento a https://paraisoparasaborear.com -->
+    <script>
+      if (window.location.hostname === "recetas-pps.web.app") {
+        window.location.replace(
+          "https://paraisoparasaborear.com" +
+            window.location.pathname +
+            window.location.search,
+        );
+      }
+    </script>
+
     <title>Paraíso Para Saborear</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,6 +30,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <!-- El que ya añadiste -->
     <meta name="apple-mobile-web-app-title" content="Paraíso Para Saborear" />
+    <!-- Open Graph -->
+    <meta property="og:title" content="Paraíso Para Saborear" />
+    <meta property="og:description" content="Recetario de cocina familiar" />
+    <meta
+      property="og:image"
+      content="https://paraisoparasaborear.com/logo.png"
+    />
+    <meta property="og:url" content="https://paraisoparasaborear.com" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
   </head>
   <body class="mat-typography">
     <app-root></app-root>

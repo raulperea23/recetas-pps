@@ -154,7 +154,7 @@ export class SobreMiComponent implements OnInit, OnDestroy {
   cargarNumeros(): void {
     const yearNacimiento = 1963;
     const yearActual = new Date().getFullYear();
-    this.numeros[0].valor = yearActual - yearNacimiento;
+    this.numeros[0].valor = yearActual - yearNacimiento - 15;
 
     this.recetasService.getRecetas().subscribe((recetas) => {
       this.numeros[1].valor = recetas.length;
