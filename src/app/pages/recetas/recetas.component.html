@@ -57,6 +57,19 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
+      <mat-label>Duración</mat-label>
+      <mat-select
+        [(ngModel)]="duracionSeleccionada"
+        (ngModelChange)="filtrar()"
+      >
+        <mat-option value="">Todas</mat-option>
+        <mat-option *ngFor="let dur of duraciones" [value]="dur">{{
+          dur
+        }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
       <mat-label>Dificultad</mat-label>
       <mat-select
         [(ngModel)]="dificultadSeleccionada"

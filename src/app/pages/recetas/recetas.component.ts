@@ -66,6 +66,8 @@ export class RecetasComponent implements OnInit {
   categoriaSeleccionada: string = '';
   tipoSeleccionado: string = '';
   dificultadSeleccionada: string = '';
+  duracionSeleccionada: string = '';
+  duraciones = ['Menos de 30 min', 'De 30 a 60 min', 'Más de 60 min'];
   todasLasRecetas: Receta[] = [];
   recetasMostradas: Receta[] = [];
   soloDestacadas: boolean = false;
@@ -181,6 +183,7 @@ export class RecetasComponent implements OnInit {
       const coincideDificultad = this.dificultadSeleccionada
         ? receta.dificultad === this.dificultadSeleccionada
         : true;
+      const coincideDuracion = this.coincideDuracion(receta);
       const coincideDestacada = this.soloDestacadas
         ? receta.destacada === true
         : true;
@@ -190,6 +193,7 @@ export class RecetasComponent implements OnInit {
         coincideCategoria &&
         coincideTipo &&
         coincideDificultad &&
+        coincideDuracion &&
         coincideDestacada &&
         coincideSinFoto
       );
@@ -242,11 +246,31 @@ export class RecetasComponent implements OnInit {
     this.hayMas = this.recetasFiltradas.length > this.recetasPorPagina;
   }
 
+  private coincideDuracion(receta: Receta): boolean {
+    if (!this.duracionSeleccionada) return true;
+    const factor =
+      receta.tiempoUnidad === 'horas'
+        ? 60
+        : receta.tiempoUnidad === 'días'
+          ? 1440
+          : 1;
+    const minutos = receta.tiempoPreparacion * factor;
+    switch (this.duracionSeleccionada) {
+      case this.duraciones[0]:
+        return minutos < 30;
+      case this.duraciones[1]:
+        return minutos >= 30 && minutos <= 60;
+      default:
+        return minutos > 60;
+    }
+  }
+
   limpiarFiltros(): void {
     this.busqueda = '';
     this.categoriaSeleccionada = '';
     this.tipoSeleccionado = '';
     this.dificultadSeleccionada = '';
+    this.duracionSeleccionada = '';
     this.soloDestacadas = false;
     this.sinFoto = false;
     this.filtrar();
