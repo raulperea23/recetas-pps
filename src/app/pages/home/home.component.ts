@@ -160,9 +160,17 @@ export class HomeComponent implements OnInit, OnDestroy {
         // })
         .slice(0, this.isMobile || this.isDesktop ? 4 : 6);
 
-      this.postresDestacados = recetas
-        .filter((r) => r.tipoDePlato === 'Postre' && r.destacada === true)
-        .slice(0, 3);
+      const postresDestacadosPool = recetas.filter(
+        (r) => r.tipoDePlato === 'Postre' && r.destacada === true,
+      );
+      for (let i = postresDestacadosPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [postresDestacadosPool[i], postresDestacadosPool[j]] = [
+          postresDestacadosPool[j],
+          postresDestacadosPool[i],
+        ];
+      }
+      this.postresDestacados = postresDestacadosPool.slice(0, 3);
 
       const idPostresDestacados = new Set(
         this.postresDestacados.map((r) => r.id),
