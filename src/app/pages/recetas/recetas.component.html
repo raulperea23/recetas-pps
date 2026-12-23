@@ -14,25 +14,42 @@
 
 <!-- Filtros -->
 <section class="filtros" *ngIf="filtrosVisibles">
-  <mat-form-field appearance="outline" class="filtro-busqueda">
-    <mat-label>Buscar receta</mat-label>
-    <input
-      matInput
-      [(ngModel)]="busqueda"
-      (ngModelChange)="filtrar()"
-      placeholder="Nombre de la receta..."
-    />
-    <mat-icon matSuffix *ngIf="!busqueda">search</mat-icon>
-    <mat-icon
-      matSuffix
-      *ngIf="busqueda"
-      class="btn-limpiar-busqueda"
-      (click)="busqueda = ''; filtrar()"
-      >close</mat-icon
+  <div class="fila-busqueda">
+    <mat-form-field appearance="outline" class="filtro-busqueda">
+      <mat-label>Buscar receta</mat-label>
+      <input
+        matInput
+        [(ngModel)]="busqueda"
+        (ngModelChange)="filtrar()"
+        placeholder="Nombre de la receta..."
+      />
+      <mat-icon matSuffix *ngIf="!busqueda">search</mat-icon>
+      <mat-icon
+        matSuffix
+        *ngIf="busqueda"
+        class="btn-limpiar-busqueda"
+        (click)="busqueda = ''; filtrar()"
+        >close</mat-icon
+      >
+    </mat-form-field>
+    <button
+      mat-stroked-button
+      type="button"
+      class="btn-toggle-filtros"
+      (click)="panelAbierto = !panelAbierto"
+      [attr.aria-expanded]="panelAbierto"
     >
-  </mat-form-field>
+      <mat-icon>{{ panelAbierto ? "expand_less" : "tune" }}</mat-icon>
+      <span class="texto-toggle">{{
+        panelAbierto ? "Ocultar filtros" : "Mostrar filtros"
+      }}</span>
+      <span class="contador-filtros" *ngIf="!panelAbierto && filtrosActivos > 0">{{
+        filtrosActivos
+      }}</span>
+    </button>
+  </div>
 
-  <div class="filtros-fila">
+  <div class="filtros-fila" [class.colapsado]="!panelAbierto">
     <mat-form-field appearance="outline">
       <mat-label>Tipo de plato</mat-label>
       <mat-select [(ngModel)]="tipoSeleccionado" (ngModelChange)="filtrar()">
@@ -83,7 +100,7 @@
     </mat-form-field>
   </div>
 
-  <div class="filtros-extras">
+  <div class="filtros-extras" [class.colapsado]="!panelAbierto">
     <mat-checkbox
       [(ngModel)]="soloDestacadas"
       (ngModelChange)="filtrar()"
@@ -128,7 +145,11 @@
 </mat-form-field>
 
 <!-- Ordenación -->
-<div class="ordenacion" *ngIf="ordenacionesVisibles">
+<div
+  class="ordenacion"
+  *ngIf="ordenacionesVisibles"
+  [class.colapsado]="filtrosVisibles && !panelAbierto"
+>
   <span class="ordenacion-label">Ordenar por:</span>
   <div class="ordenacion-botones">
     <button

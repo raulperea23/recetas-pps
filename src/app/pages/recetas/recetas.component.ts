@@ -61,6 +61,7 @@ export class RecetasComponent implements OnInit {
   tituloPagina: string = 'Todas las recetas';
 
   filtrosVisibles: boolean = true;
+  panelAbierto: boolean = false;
   ordenacionesVisibles: boolean = true;
 
   categoriaSeleccionada: string = '';
@@ -263,6 +264,17 @@ export class RecetasComponent implements OnInit {
       default:
         return minutos > 60;
     }
+  }
+
+  get filtrosActivos(): number {
+    return [
+      this.tipoSeleccionado,
+      this.categoriaSeleccionada,
+      this.duracionSeleccionada,
+      this.dificultadSeleccionada,
+      this.soloDestacadas,
+      this.sinFoto,
+    ].filter(Boolean).length;
   }
 
   limpiarFiltros(): void {

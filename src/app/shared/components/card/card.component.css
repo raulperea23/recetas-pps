@@ -87,6 +87,7 @@ mat-card-content {
   display: flex;
   flex-direction: column;
   gap: 0px;
+  margin-bottom: 3px;
 }
 
 .tipo-de-plato {
@@ -157,9 +158,6 @@ mat-card img {
   .card-title {
     font-size: 20px;
     line-height: 32px;
-  }
-  .card-categorias-container {
-    margin-bottom: 2px;
   }
   .tipo-de-plato {
     font-size: 14px;
