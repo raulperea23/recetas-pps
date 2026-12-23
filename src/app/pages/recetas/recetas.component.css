@@ -221,7 +221,10 @@
   }
 
   .btn-toggle-filtros mat-icon {
-    color: var(--primary-color);
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+    color: rgb(68, 71, 78);
   }
 
   .contador-filtros {
